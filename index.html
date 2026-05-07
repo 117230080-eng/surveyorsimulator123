@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoMeasure Quest: Surveyor of Nayan City</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-hud glass-panel">
+      <div class="title-wrap">
+        <div class="logo-badge">GIS</div>
+        <div>
+          <h1>GeoMeasure Quest: Surveyor of Nayan City</h1>
+          <p>3D surveyor simulator &bull; waterpass levelling &bull; cut/fill analysis &bull; synthetic project site</p>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-stat">
+          <span class="hud-label">Money</span>
+          <strong id="money-value">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Reputation</span>
+          <strong id="reputation-value">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Project Level</span>
+          <strong id="level-value">1</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <aside class="sidebar left-sidebar">
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Contract Board</h2>
+            <span class="status-badge" id="contract-status-badge">Ready</span>
+          </div>
+          <div class="contract-body">
+            <div class="contract-row">
+              <span>Contract</span>
+              <strong>Road Levelling: STA 0+000 - 0+100</strong>
+            </div>
+            <p class="contract-desc">
+              Ukur elevasi existing jalan Nayan Ring Road memakai waterpass, bandingkan dengan desain, lalu tentukan CUT/FILL. Semakin presisi, semakin besar bayaran.
+            </p>
+            <div class="contract-grid">
+              <div>
+                <span>BM Elevation</span>
+                <strong id="bm-elevation">100.000 m</strong>
+              </div>
+              <div>
+                <span>Tolerance</span>
+                <strong>&plusmn;0.030 m</strong>
+              </div>
+              <div>
+                <span>Current STA</span>
+                <strong id="current-sta-name">STA 0+000</strong>
+              </div>
+              <div>
+                <span>Design Elevation</span>
+                <strong id="design-elevation">100.000 m</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Survey Actions</h2>
+          </div>
+          <div class="action-grid">
+            <button id="new-contract-btn" class="action-btn primary">New Contract</button>
+            <button id="use-waterpass-btn" class="action-btn">Use Waterpass</button>
+            <button id="prev-sta-btn" class="action-btn">Prev STA</button>
+            <button id="next-sta-btn" class="action-btn">Next STA</button>
+            <button id="open-calculation-btn" class="action-btn accent">Open Calculation Panel</button>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Survey Tools</h2>
+            <span class="status-badge" id="ts-tool-badge">Preview</span>
+          </div>
+          <div class="tool-card">
+            <div class="contract-row">
+              <span>Tool</span>
+              <strong>Total Station Basic</strong>
+            </div>
+            <div class="contract-row">
+              <span>Mission</span>
+              <strong>Detail Point Survey</strong>
+            </div>
+            <p class="contract-desc" id="ts-tool-description">
+              Preview locked. Complete the Waterpass mission first to unlock Total Station Basic.
+            </p>
+            <div class="contract-grid">
+              <div>
+                <span>Tool Status</span>
+                <strong id="ts-tool-status-text">Preview</strong>
+              </div>
+              <div>
+                <span>Measured Points</span>
+                <strong id="ts-tool-progress">0/7</strong>
+              </div>
+              <div>
+                <span>Occupied</span>
+                <strong>ST01</strong>
+              </div>
+              <div>
+                <span>Current Target</span>
+                <strong id="ts-tool-target">BS01</strong>
+              </div>
+            </div>
+            <div class="action-grid">
+              <button id="start-ts-mission-btn" class="action-btn primary" disabled>Start Total Station Mission</button>
+              <button id="open-ts-panel-btn" class="action-btn accent" disabled>Open Total Station Panel</button>
+            </div>
+          </div>
+          <div class="tool-card drone-tool-card">
+            <div class="section-header compact-header">
+              <h3>Drone Mapping Kit</h3>
+              <span class="status-badge" id="drone-tool-badge">Preview</span>
+            </div>
+            <div class="contract-row">
+              <span>Tool</span>
+              <strong>Drone Mapping Kit</strong>
+            </div>
+            <div class="contract-row">
+              <span>Mission</span>
+              <strong>Flight Planning Survey</strong>
+            </div>
+            <p class="contract-desc" id="drone-tool-description">
+              Preview locked. Complete the Total Station mission first to unlock Drone Mapping Kit.
+            </p>
+            <div class="contract-grid">
+              <div>
+                <span>Status</span>
+                <strong id="drone-tool-status-text">Preview</strong>
+              </div>
+              <div>
+                <span>Progress</span>
+                <strong id="drone-tool-progress">Not started</strong>
+              </div>
+            </div>
+            <div class="action-grid">
+              <button id="start-drone-mission-btn" class="action-btn primary" disabled>Start Drone Mapping Mission</button>
+              <button id="open-drone-panel-btn" class="action-btn accent" disabled>Open Drone Panel</button>
+            </div>
+          </div>
+          <div class="tool-card lidar-tool-card">
+            <div class="section-header compact-header">
+              <h3>LiDAR Scanner</h3>
+              <span class="status-badge" id="lidar-tool-badge">Preview</span>
+            </div>
+            <div class="contract-row">
+              <span>Tool</span>
+              <strong>LiDAR Scanner</strong>
+            </div>
+            <div class="contract-row">
+              <span>Mission</span>
+              <strong>Point Cloud Classification</strong>
+            </div>
+            <p class="contract-desc" id="lidar-tool-description">
+              Preview locked. Complete the Drone Mapping mission first to unlock LiDAR Scanner.
+            </p>
+            <div class="contract-grid">
+              <div>
+                <span>Status</span>
+                <strong id="lidar-tool-status-text">Preview</strong>
+              </div>
+              <div>
+                <span>Progress</span>
+                <strong id="lidar-tool-progress">Not started</strong>
+              </div>
+            </div>
+            <div class="action-grid">
+              <button id="start-lidar-mission-btn" class="action-btn primary" disabled>Start LiDAR Mission</button>
+              <button id="open-lidar-panel-btn" class="action-btn accent" disabled>Open LiDAR Panel</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Measurement Progress</h2>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-meta">
+              <strong id="progress-counter">0/5 STA</strong>
+              <span id="progress-percent">0%</span>
+            </div>
+          </div>
+          <p class="hint-text">
+            WASD jalan, mouse drag lihat sekitar, Q/E ganti STA, F pakai waterpass, C panel hitung.
+          </p>
+        </section>
+      </aside>
+
+      <section class="center-stage glass-panel">
+        <div class="scene-toolbar">
+          <div class="scene-chip">Synthetic Project Site</div>
+          <div class="scene-chip warning" id="scene-sta-chip">Active: STA 0+000</div>
+        </div>
+        <div id="init-debug-box" class="boot-status">app.js loaded. Init stage: not-started</div>
+        <div id="scene-container" aria-label="3D survey scene"></div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Mini Map</h2>
+          </div>
+          <canvas id="mini-map" width="280" height="190"></canvas>
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-swatch cyan"></i> Player / WP</span>
+            <span class="legend-item"><i class="legend-swatch green"></i> BM</span>
+            <span class="legend-item"><i class="legend-swatch yellow"></i> STA</span>
+            <span class="legend-item"><i class="legend-swatch pink"></i> Cut / Fill</span>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Current Analysis</h2>
+          </div>
+          <div class="analysis-grid">
+            <div>
+              <span>Backsight</span>
+              <strong id="analysis-bs">-</strong>
+            </div>
+            <div>
+              <span>Foresight</span>
+              <strong id="analysis-fs">-</strong>
+            </div>
+            <div>
+              <span>Computed Elevation</span>
+              <strong id="analysis-elevation">-</strong>
+            </div>
+            <div>
+              <span>Decision</span>
+              <strong id="analysis-decision">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Survey Outputs</h2>
+            <span class="status-badge" id="output-status-badge">Locked</span>
+          </div>
+          <div id="survey-output-panel" class="survey-output-panel">
+            <p class="output-empty">
+              No unlocked output yet. Finish the Waterpass mission to reveal the levelled road visualization.
+            </p>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h2>Total Station Result</h2>
+          </div>
+          <div class="analysis-grid">
+            <div>
+              <span>Current Target</span>
+              <strong id="ts-result-target">-</strong>
+            </div>
+            <div>
+              <span>Latest Rating</span>
+              <strong id="ts-result-rating">-</strong>
+            </div>
+            <div>
+              <span>Total Error</span>
+              <strong id="ts-result-error">-</strong>
+            </div>
+            <div>
+              <span>Progress</span>
+              <strong id="ts-result-progress">0/7</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card log-card">
+          <div class="section-header">
+            <h2>Story + Survey Log</h2>
+          </div>
+          <div id="log-list" class="log-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="calculation-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3>Calculation Panel</h3>
+          <p>Use benchmark backsight and current STA foresight to compute elevation.</p>
+        </div>
+        <button id="close-calculation-btn" class="icon-btn" aria-label="Close calculation panel">&times;</button>
+      </div>
+
+      <div class="calc-top-grid">
+        <div class="calc-stat">
+          <span>Current STA</span>
+          <strong id="calc-current-sta">STA 0+000</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Design Elevation</span>
+          <strong id="calc-design-elevation">100.000 m</strong>
+        </div>
+      </div>
+
+      <div class="calc-form-grid">
+        <label>
+          <span>Backsight (BS)</span>
+          <input id="bs-input" type="number" min="0" max="5" step="0.001" placeholder="1.500">
+        </label>
+        <label>
+          <span>Foresight (FS)</span>
+          <input id="fs-input" type="number" min="0" max="5" step="0.001" placeholder="1.468">
+        </label>
+      </div>
+
+      <p class="calc-hint" id="true-fs-hint">Simulated rod reading around: 1.468 m</p>
+      <p id="calc-warning" class="calc-warning hidden"></p>
+
+      <div class="calc-actions">
+        <button id="calculate-btn" class="action-btn primary">Calculate</button>
+      </div>
+
+      <div class="calc-results-grid">
+        <div>
+          <span>Computed HI</span>
+          <strong id="result-hi">-</strong>
+        </div>
+        <div>
+          <span>Computed Elevation</span>
+          <strong id="result-elevation">-</strong>
+        </div>
+        <div>
+          <span>Error</span>
+          <strong id="result-error">-</strong>
+        </div>
+        <div>
+          <span>Decision</span>
+          <strong id="result-decision">-</strong>
+        </div>
+        <div>
+          <span>Rating</span>
+          <strong id="result-rating">-</strong>
+        </div>
+        <div>
+          <span>Score</span>
+          <strong id="result-score">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ts-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3>Total Station Basic</h3>
+          <p>Occupy ST01, orient to BS01, then capture detail points P001-P006 with coordinate input.</p>
+        </div>
+        <button id="close-ts-btn" class="icon-btn" aria-label="Close total station panel">&times;</button>
+      </div>
+
+      <div class="calc-top-grid">
+        <div class="calc-stat">
+          <span>Current Target</span>
+          <strong id="ts-current-target">BS01</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Point Type</span>
+          <strong id="ts-current-type">Backsight</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Occupied Point</span>
+          <strong>ST01</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Mission Progress</span>
+          <strong id="ts-modal-progress">0/7</strong>
+        </div>
+      </div>
+
+      <div class="target-list" id="ts-target-list"></div>
+
+      <div class="calc-form-grid">
+        <label>
+          <span>Measured X</span>
+          <input id="ts-x-input" type="number" step="0.001" placeholder="500040.000">
+        </label>
+        <label>
+          <span>Measured Y</span>
+          <input id="ts-y-input" type="number" step="0.001" placeholder="9130030.000">
+        </label>
+        <label>
+          <span>Measured Z</span>
+          <input id="ts-z-input" type="number" step="0.001" placeholder="100.300">
+        </label>
+      </div>
+
+      <p class="calc-hint">
+        Testing tip: use dataset coordinates for near-perfect shots. Building output is unlocked when P002-P005 are Good/Perfect.
+      </p>
+      <p id="ts-warning" class="calc-warning hidden"></p>
+
+      <div class="calc-actions">
+        <button id="ts-auto-fill-btn" class="action-btn">Auto Fill Target Coordinates</button>
+        <button id="ts-calculate-btn" class="action-btn primary">Capture Point</button>
+      </div>
+
+      <div class="calc-results-grid">
+        <div>
+          <span>Horizontal Error</span>
+          <strong id="ts-horizontal-error">-</strong>
+        </div>
+        <div>
+          <span>Vertical Error</span>
+          <strong id="ts-vertical-error">-</strong>
+        </div>
+        <div>
+          <span>Total Error</span>
+          <strong id="ts-total-error">-</strong>
+        </div>
+        <div>
+          <span>Rating</span>
+          <strong id="ts-rating">-</strong>
+        </div>
+        <div>
+          <span>Score</span>
+          <strong id="ts-score">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drone-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3>Drone Mapping Kit</h3>
+          <p>Configure altitude, overlap, sidelap, and GCP count to simulate orthomosaic and DSM output quality.</p>
+        </div>
+        <button id="close-drone-btn" class="icon-btn" aria-label="Close drone mapping panel">&times;</button>
+      </div>
+
+      <div class="calc-top-grid">
+        <div class="calc-stat">
+          <span>Mission</span>
+          <strong>Flight Planning Survey</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Mapping Area</span>
+          <strong>10 x 7 Synthetic Grid</strong>
+        </div>
+      </div>
+
+      <div class="calc-form-grid drone-form-grid">
+        <label>
+          <span>Altitude (m)</span>
+          <input id="drone-altitude-input" type="number" min="20" max="150" step="1" placeholder="80">
+        </label>
+        <label>
+          <span>Front Overlap (%)</span>
+          <input id="drone-front-overlap-input" type="number" min="0" max="100" step="1" placeholder="80">
+        </label>
+        <label>
+          <span>Side Overlap (%)</span>
+          <input id="drone-side-overlap-input" type="number" min="0" max="100" step="1" placeholder="70">
+        </label>
+        <label>
+          <span>Number of GCP</span>
+          <input id="drone-gcp-input" type="number" min="0" max="10" step="1" placeholder="5">
+        </label>
+      </div>
+
+      <p class="calc-hint">
+        Flight quality improves when altitude stays between 60-100 m, front overlap stays at least 80%, side overlap at least 70%, and GCP count reaches 5.
+      </p>
+      <p id="drone-warning" class="calc-warning hidden"></p>
+
+      <div class="calc-actions">
+        <button id="drone-autofill-btn" class="action-btn">Auto Fill Ideal Parameters</button>
+        <button id="drone-calculate-btn" class="action-btn primary">Calculate Flight Quality</button>
+      </div>
+
+      <div class="calc-results-grid drone-results-grid">
+        <div>
+          <span>Flight Quality Score</span>
+          <strong id="drone-score">-</strong>
+        </div>
+        <div>
+          <span>Rating</span>
+          <strong id="drone-rating">-</strong>
+        </div>
+        <div>
+          <span>Coverage Quality</span>
+          <strong id="drone-coverage-quality">-</strong>
+        </div>
+        <div>
+          <span>Estimated Mapping Output</span>
+          <strong id="drone-output-description">-</strong>
+        </div>
+        <div class="wide-result-card">
+          <span>Notes</span>
+          <strong id="drone-notes">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lidar-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3>LiDAR Scanner</h3>
+          <p>Classify synthetic point cloud into ground, building, vegetation, and noise to generate DTM/DSM preview.</p>
+        </div>
+        <button id="close-lidar-btn" class="icon-btn" aria-label="Close lidar panel">&times;</button>
+      </div>
+
+      <div class="calc-top-grid">
+        <div class="calc-stat">
+          <span>Mission</span>
+          <strong>Point Cloud Classification</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Area</span>
+          <strong>9 x 6 LiDAR Patch</strong>
+        </div>
+      </div>
+
+      <div class="toggle-row lidar-toggle-row">
+        <label class="toggle-card">
+          <input id="lidar-ground-toggle" type="checkbox" checked>
+          <span>Include Ground</span>
+        </label>
+        <label class="toggle-card">
+          <input id="lidar-building-toggle" type="checkbox" checked>
+          <span>Include Building</span>
+        </label>
+        <label class="toggle-card">
+          <input id="lidar-vegetation-toggle" type="checkbox" checked>
+          <span>Include Vegetation</span>
+        </label>
+        <label class="toggle-card">
+          <input id="lidar-remove-noise-toggle" type="checkbox" checked>
+          <span>Remove Noise</span>
+        </label>
+      </div>
+
+      <p class="calc-hint">
+        Ideal classification keeps ground, building, and vegetation active while removing noise for cleaner DTM and DSM previews.
+      </p>
+      <p id="lidar-warning" class="calc-warning hidden"></p>
+
+      <div class="calc-actions">
+        <button id="lidar-autofill-btn" class="action-btn">Auto Fill Ideal Classification</button>
+        <button id="lidar-calculate-btn" class="action-btn primary">Classify Point Cloud</button>
+        <button id="lidar-show-dsm-btn" class="action-btn accent">Show DSM</button>
+        <button id="lidar-show-dtm-btn" class="action-btn">Show DTM</button>
+      </div>
+
+      <div class="calc-results-grid lidar-results-grid">
+        <div>
+          <span>Classification Score</span>
+          <strong id="lidar-score">-</strong>
+        </div>
+        <div>
+          <span>Rating</span>
+          <strong id="lidar-rating">-</strong>
+        </div>
+        <div>
+          <span>Noise Status</span>
+          <strong id="lidar-noise-status">-</strong>
+        </div>
+        <div>
+          <span>DTM Quality</span>
+          <strong id="lidar-dtm-quality">-</strong>
+        </div>
+        <div>
+          <span>DSM Quality</span>
+          <strong id="lidar-dsm-quality">-</strong>
+        </div>
+        <div class="wide-result-card">
+          <span>Output Description</span>
+          <strong id="lidar-output-description">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="summary-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel summary-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="summary-title">Mission Completed</h3>
+          <p>Review the full run before taking the next contract.</p>
+        </div>
+        <button id="close-summary-btn" class="icon-btn" aria-label="Close summary panel">&times;</button>
+      </div>
+
+      <div class="summary-metrics">
+        <div class="summary-metric">
+          <span>Total STA measured</span>
+          <strong id="summary-total-sta">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Average Error</span>
+          <strong id="summary-average-error">0.000 m</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Average Score</span>
+          <strong id="summary-average-score">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Money Earned</span>
+          <strong id="summary-money-earned">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Reputation Gained</span>
+          <strong id="summary-reputation-gained">0</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>STA</th>
+              <th>Design Elev.</th>
+              <th>Existing Elev.</th>
+              <th>Computed Elev.</th>
+              <th>Error</th>
+              <th>Decision</th>
+              <th>Rating</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="summary-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-actions">
+        <button id="export-csv-btn" class="action-btn primary">Export CSV</button>
+        <button id="summary-new-contract-btn" class="action-btn">New Contract</button>
+        <button id="summary-close-btn" class="action-btn accent">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ts-summary-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel summary-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="ts-summary-title">Total Station Detail Survey Completed</h3>
+          <p>Review coordinate accuracy and unlocked 3D outputs.</p>
+        </div>
+        <button id="close-ts-summary-btn" class="icon-btn" aria-label="Close total station summary panel">&times;</button>
+      </div>
+
+      <div class="summary-metrics">
+        <div class="summary-metric">
+          <span>Total Points Measured</span>
+          <strong id="ts-summary-total">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Average Error</span>
+          <strong id="ts-summary-average-error">0.000 m</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Average Score</span>
+          <strong id="ts-summary-average-score">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span>Building Output</span>
+          <strong id="ts-summary-building">Locked</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>Type</th>
+              <th>Measured X</th>
+              <th>Measured Y</th>
+              <th>Measured Z</th>
+              <th>Horiz. Error</th>
+              <th>Vert. Error</th>
+              <th>Total Error</th>
+              <th>Rating</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="ts-summary-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-actions">
+        <button id="ts-summary-restart-btn" class="action-btn">Start Again</button>
+        <button id="ts-summary-close-btn" class="action-btn accent">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/three@0.164.1/build/three.min.js"
+    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.min.js';"
+  ></script>
+  <script src="./app.js"></script>
+</body>
+</html>
